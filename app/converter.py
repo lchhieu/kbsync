@@ -3,10 +3,11 @@
 from __future__ import annotations
 
 import hashlib
+from html import unescape
 import re
 from urllib.parse import urljoin
 
-from bs4 import BeautifulSoup, NavigableString, Tag
+from bs4 import BeautifulSoup, Tag
 from markdownify import MarkdownConverter
 
 from .scraper import Article
@@ -124,7 +125,9 @@ def clean_html(html: str, base_url: str) -> BeautifulSoup:
             a.unwrap()
             continue
         if href.startswith("#"):
-            a["href"] = "#" + id_to_slug.get(href[1:], href[1:])
+            # Some hrefs arrive double-escaped ("#A&amp;B"); match the real id.
+            target = unescape(href[1:])
+            a["href"] = "#" + id_to_slug.get(target, target)
         else:
             a["href"] = _absolute(href, base_url)
         if not a.get_text(strip=True) and not a.find("img"):

@@ -68,3 +68,8 @@ def test_document_has_title_and_url_at_both_ends():
 def test_hash_is_stable_and_content_sensitive():
     assert content_hash("a") == content_hash("a")
     assert content_hash("a") != content_hash("b")
+
+
+def test_double_escaped_anchor_still_resolves():
+    html = '<p><a href="#Playlist&amp;amp;Schedule">jump</a></p><h2 id="Playlist&amp;Schedule">Playlist &amp; Schedule</h2>'
+    assert "[jump](#playlist--schedule)" in md(html)
