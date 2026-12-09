@@ -1,0 +1,68 @@
+name: daily-sync
+
+on:
+  schedule:
+    - cron: "0 2 * * *"   # once a day, 02:00 UTC
+  workflow_dispatch: {}
+
+concurrency:
+  group: daily-sync
+  cancel-in-progress: false
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements-dev.txt
+      - run: pytest -q
+
+  sync:
+    needs: test
+    runs-on: ubuntu-latest
+    # Secrets/variables are read from this environment as well as from the
+    # repository, so either place works. GitHub creates it on first use.
+    environment: production
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check secrets
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+        run: |
+          if [ -z "$OPENAI_API_KEY" ]; then
+            echo "::error::Repository secret OPENAI_API_KEY is missing. Add it under Settings > Secrets and variables > Actions > Secrets > New repository secret."
+            exit 1
+          fi
+          echo "OPENAI_API_KEY is set"
+          echo "VECTOR_STORE_ID=${{ vars.VECTOR_STORE_ID || '(empty: store will be found by name)' }}"
+
+      - name: Build image
+        run: docker build -t kbsync .
+
+      - name: Scrape and upload delta
+        run: |
+          mkdir -p out && chmod 777 out
+          docker run --rm \
+            -e OPENAI_API_KEY="${{ secrets.OPENAI_API_KEY }}" \
+            -e VECTOR_STORE_ID="${{ vars.VECTOR_STORE_ID }}" \
+            -e OUTPUT_DIR=/out/articles \
+            -e REPORT_PATH=/out/run_report.json \
+            -v "$PWD/out:/out" \
+            kbsync main.py
+
+      - name: Summary
+        if: always()
+        run: python3 scripts/job_summary.py out/run_report.json "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload run artefact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: run-${{ github.run_id }}
+          path: out/
+          retention-days: 30
