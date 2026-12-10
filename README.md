@@ -1,6 +1,6 @@
 # Help-center
 
-Scrapes every published article from `support.optisigns.com` (Zendesk Help Center API), writes clean Markdown to `articles/<id>-<slug>.md`, and keeps an OpenAI vector store in sync, uploading only new or changed articles. OptiBot answers from that store.
+Scrapes every published article from `support.optisigns.com` (Zendesk Help Center API), writes clean Markdown to `articles/<id>-<slug>.md`, and keeps an OpenAI vector store in sync, uploading only new or changed articles. And the system answers from that store.
 
 ## Setup
 ```bash
@@ -30,7 +30,7 @@ docker run -e API_KEY=sk-... -e VECTOR_STORE_ID=vs_... main.py
 - **Chunking:** static, **800 tokens with 200 overlap**. The median article is about 1,300 tokens (p90 about 3,200), so most become 2–3 chunks of roughly one help-center section each: large enough for a full set of steps, small enough for precise retrieval. The overlap keeps a step attached to the sentence that introduces it. OpenAI doesn't report chunk counts, so the job computes them with `tiktoken` using the same window.
 
 ## Daily job
-GitHub Actions (`.github/workflows/daily-sync.yml`) runs the tests, then the Docker image, every day at 02:00 UTC. Each run publishes a summary (status, counts, changed articles) and attaches `run_report.json` and the Markdown files as an artifact. Setup steps: [docs/github-actions.md](docs/github-actions.md).
+GitHub Actions (`.github/workflows/daily-sync.yml`) runs the tests, then the Docker image, every day at 02:15 UTC. Each run publishes a summary (status, counts, changed articles) and attaches `run_report.json` and the Markdown files as an artifact. Setup steps: [docs/github-actions.md](docs/github-actions.md).
 
 **Job logs:** https://github.com/lchhieu/kbsync/actions/workflows/daily-sync.yml
 

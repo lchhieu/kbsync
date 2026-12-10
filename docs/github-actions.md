@@ -1,6 +1,6 @@
 # Daily job on GitHub Actions
 
-The workflow `.github/workflows/daily-sync.yml` runs every day at 02:00 UTC and can also be started by hand.
+The workflow `.github/workflows/daily-sync.yml` runs every day at 02:15 UTC and can also be started by hand.
 
 ## Setup
 1. Make the repo **public**, so reviewers can open the logs.
@@ -20,3 +20,4 @@ The workflow `.github/workflows/daily-sync.yml` runs every day at 02:00 UTC and 
 
 ## Troubleshooting
 - **"OPENAI_API_KEY is missing"** in *Check secrets*: the secret is missing, misspelled, or saved as a *variable*.
+- **No scheduled run yet:** GitHub starts scheduled runs late (often 10–60 min) and may drop runs when busy. The cron uses minute 15 to avoid the busy start of the hour. Only the default branch's workflow file is scheduled.

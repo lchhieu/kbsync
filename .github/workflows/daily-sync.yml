@@ -2,7 +2,8 @@ name: daily-sync
 
 on:
   schedule:
-    - cron: "0 2 * * *"   # once a day, 02:00 UTC
+    # Off the hour on purpose: GitHub delays or drops scheduled runs at :00.
+    - cron: "15 2 * * *"   # once a day, 02:15 UTC
   workflow_dispatch: {}
 
 concurrency:
