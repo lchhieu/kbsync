@@ -91,7 +91,7 @@ def main() -> int:
         print("Set OPENAI_API_KEY and VECTOR_STORE_ID first", file=sys.stderr)
         return 2
     client = OpenAI(api_key=settings.openai_api_key)
-    model = os.environ.get("OPENAI_MODEL", "gpt-5-mini")
+    model = os.environ.get("OPENAI_MODEL", "gpt-5.4-mini")
 
     if not args.chat:
         ask(client, settings, model, " ".join(args.question) or "How do I add a YouTube video?")
