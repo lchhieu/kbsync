@@ -1,6 +1,6 @@
 # Help-center
 
-Scrapes every published article from `support.optisigns.com` (Zendesk Help Center API), writes clean Markdown to `articles/<id>-<slug>.md`, and keeps an OpenAI vector store in sync, uploading only new or changed articles. And the system answers from that store.
+Scrapes every published article use Zendesk Help Center API, writes clean Markdown to `articles/<id>-<slug>.md`, and keeps an OpenAI vector store in sync, uploading only new or changed articles. And the system answers from that store.
 
 ## Setup
 ```bash
